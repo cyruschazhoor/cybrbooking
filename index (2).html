@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>cybrbooking</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --text: #1a1917;
+    --text2: #6b6a66;
+    --text3: #9c9b96;
+    --accent: #2563eb;
+    --accent-light: #eff4ff;
+    --accent2: #7c3aed;
+    --success: #16a34a;
+    --success-light: #f0fdf4;
+    --warning: #d97706;
+    --warning-light: #fffbeb;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+  .dark {
+    --bg: #0f0f0e;
+    --surface: #1a1917;
+    --surface2: #242320;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --text2: #a09e99;
+    --text3: #6b6965;
+    --accent-light: #1e2d4a;
+    --success-light: #0a2016;
+    --warning-light: #1f1505;
+    --danger-light: #200a0a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; transition: background 0.2s, color 0.2s; min-height: 100vh; }
+  .app { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* Sidebar */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 220px; min-height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; z-index: 100; }
+  .logo { padding: 20px 20px 16px; border-bottom: 1px solid var(--border); }
+  .logo-text { font-family: sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; text-transform: lowercase; }
+  .logo-cyber { color: var(--accent); }
+  .logo-booking { color: var(--text); }
+  .logo-sub { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+  .nav { flex: 1; padding: 12px 8px; overflow-y: auto; }
+  .nav-group { margin-bottom: 20px; }
+  .nav-label { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text3); padding: 0 12px; margin-bottom: 6px; font-weight: 600; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13.5px; color: var(--text2); transition: all 0.15s; border: none; background: none; width: 100%; text-align: left; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+  .nav-icon { width: 16px; text-align: center; font-size: 15px; flex-shrink: 0; }
+  .sidebar-footer { padding: 12px 8px; border-top: 1px solid var(--border); }
+  .user-info { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface2); }
+  .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+  .user-name { font-size: 13px; font-weight: 500; }
+  .user-role { font-size: 11px; color: var(--text3); }
+
+  /* Main */
+  .main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; }
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 50; }
+  .topbar-title { font-size: 16px; font-weight: 600; flex: 1; }
+  .search-box { display: flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; min-width: 200px; }
+  .search-box input { background: none; border: none; outline: none; font-size: 13px; color: var(--text); width: 160px; }
+  .search-box input::placeholder { color: var(--text3); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border2); background: var(--surface); color: var(--text); transition: all 0.15s; }
+  .btn:hover { background: var(--surface2); }
+  .btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn-primary:hover { opacity: 0.9; background: var(--accent); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-icon { width: 34px; height: 34px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); }
+  .content { padding: 24px; flex: 1; }
+
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .card-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  /* Form */
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 5px; display: block; }
+  .form-input { width: 100%; padding: 9px 12px; border: 1px solid var(--border2); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: 13.5px; outline: none; transition: border-color 0.15s; font-family: var(--font); }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--text3); }
+  textarea.form-input { resize: vertical; min-height: 80px; }
+  select.form-input { cursor: pointer; }
+
+  /* Badge */
+  .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+  .badge-blue { background: var(--accent-light); color: var(--accent); }
+  .badge-green { background: var(--success-light); color: var(--success); }
+  .badge-amber { background: var(--warning-light); color: var(--warning); }
+  .badge-red { background: var(--danger-light); color: var(--danger); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tab { padding: 9px 16px; font-size: 13px; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; background: none; border-top: none; border-left: none; border-right: none; font-family: var(--font); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* Digital Card Preview */
+  .biz-card { border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-md); max-width: 380px; position: relative; }
+  .biz-card-bg { height: 90px; background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); position: relative; }
+  .biz-card-content { background: var(--surface); padding: 0 20px 20px; }
+  .biz-avatar { width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--surface); background: #e5e7eb; margin-top: -36px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: var(--accent); }
+  .biz-name { font-size: 18px; font-weight: 700; margin-top: 10px; }
+  .biz-title { font-size: 13px; color: var(--text2); }
+  .biz-company { font-size: 13px; color: var(--accent); font-weight: 500; margin-top: 2px; }
+  .biz-headline { font-size: 12px; color: var(--text3); margin: 8px 0; font-style: italic; }
+  .biz-divider { height: 1px; background: var(--border); margin: 12px 0; }
+  .biz-info-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; color: var(--text2); }
+  .biz-info-icon { width: 28px; height: 28px; border-radius: 6px; background: var(--accent-light); display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .biz-card-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+  /* QR Code */
+  .qr-container { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px; background: white; border-radius: var(--radius); border: 1px solid var(--border); }
+  #qr-canvas { display: flex; align-items: center; justify-content: center; }
+
+  /* Stats */
+  .stat-card { background: var(--surface2); border-radius: var(--radius); padding: 16px; }
+  .stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .stat-value { font-size: 26px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .stat-change { font-size: 12px; color: var(--success); }
+  .stat-change.down { color: var(--danger); }
+
+  /* Calendar */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cal-day-header { text-align: center; font-size: 11px; color: var(--text3); padding: 6px 0; font-weight: 600; }
+  .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; transition: all 0.1s; color: var(--text2); position: relative; }
+  .cal-day:hover { background: var(--surface2); color: var(--text); }
+  .cal-day.today { background: var(--accent); color: white; font-weight: 600; }
+  .cal-day.has-event::after { content:''; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+  .cal-day.today::after { background: white; }
+  .cal-day.other-month { color: var(--text3); }
+  .cal-day.available { background: var(--success-light); color: var(--success); }
+  .cal-day.booked { background: var(--warning-light); color: var(--warning); }
+
+  /* Notification dot */
+  .notif-dot { position: relative; }
+  .notif-dot::after { content:''; position: absolute; top: -2px; right: -2px; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); border: 1.5px solid var(--surface); }
+
+  /* Toggle */
+  .toggle { position: relative; width: 36px; height: 20px; }
+  .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .toggle-slider { position: absolute; inset: 0; background: var(--border2); border-radius: 999px; cursor: pointer; transition: 0.2s; }
+  .toggle-slider::before { content:''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: white; left: 3px; top: 3px; transition: 0.2s; }
+  .toggle input:checked + .toggle-slider { background: var(--accent); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
+
+  /* Email composer */
+  .email-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
+  .chip-remove { cursor: pointer; color: var(--text3); font-size: 14px; }
+
+  /* Contact list */
+  .contact-row { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-sm); cursor: pointer; transition: background 0.1s; }
+  .contact-row:hover { background: var(--surface2); }
+  .contact-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .contact-name { font-size: 13.5px; font-weight: 500; }
+  .contact-detail { font-size: 12px; color: var(--text3); }
+  .contact-actions { margin-left: auto; display: flex; gap: 6px; opacity: 0; transition: opacity 0.15s; }
+  .contact-row:hover .contact-actions { opacity: 1; }
+
+  /* Analytics chart placeholder */
+  .chart-bar { display: flex; align-items: flex-end; gap: 6px; height: 120px; }
+  .bar { flex: 1; background: var(--accent-light); border-radius: 4px 4px 0 0; transition: height 0.4s ease; cursor: pointer; position: relative; min-height: 4px; }
+  .bar:hover { background: var(--accent); }
+  .bar-label { text-align: center; font-size: 10px; color: var(--text3); margin-top: 4px; }
+
+  /* Notification panel */
+  .notif-item { display: flex; gap: 12px; padding: 12px; border-bottom: 1px solid var(--border); }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-icon-wrap { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+
+  /* Appointment row */
+  .appt-row { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; }
+  .appt-time { font-size: 11px; font-weight: 600; color: var(--text3); min-width: 70px; }
+  .appt-name { font-size: 13.5px; font-weight: 500; flex: 1; }
+  .appt-actions { display: flex; gap: 6px; }
+
+  /* Onboarding */
+  .onboard-step { display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 10px; transition: border-color 0.2s; }
+  .onboard-step.done { border-color: var(--success); background: var(--success-light); }
+  .onboard-num { width: 32px; height: 32px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .onboard-step.done .onboard-num { background: var(--success); color: white; }
+
+  /* Audit trail */
+  .audit-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .audit-row:last-child { border-bottom: none; }
+  .audit-user { font-weight: 500; min-width: 120px; }
+  .audit-action { flex: 1; color: var(--text2); }
+  .audit-time { font-size: 11px; color: var(--text3); white-space: nowrap; }
+
+  /* Skeleton */
+  .skeleton { background: var(--surface2); border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* Modal-like overlay info */
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .section-title { font-size: 18px; font-weight: 700; }
+  .section-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; font-size: 11px; background: var(--surface2); color: var(--text2); }
+
+  .progress { height: 6px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.5s; }
+  .progress-bar.green { background: var(--success); }
+
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; color: var(--text3); text-align: center; gap: 12px; }
+  .empty-icon { font-size: 40px; }
+  .empty-text { font-size: 14px; }
+
+  .flex { display: flex; }
+  .flex-col { display: flex; flex-direction: column; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .gap-16 { gap: 16px; }
+  .mt-8 { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-16 { margin-bottom: 16px; }
+  .text-sm { font-size: 12px; }
+  .text-muted { color: var(--text2); }
+  .text-xs { font-size: 11px; }
+  .font-medium { font-weight: 500; }
+  .font-semibold { font-weight: 600; }
+  .w-full { width: 100%; }
+  .scrollable { max-height: 360px; overflow-y: auto; }
+</style>
+</head>
+<body>
+<div class="app">
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-text">
+      <span class="logo-cyber">cybr</span><span class="logo-booking">booking</span>
+    </div>
+    <div class="logo-sub">Professional Suite</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-group">
+      <div class="nav-label">Overview</div>
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item notif-dot" onclick="showPage('notifications')">
+        <span class="nav-icon">🔔</span> Notifications
+      </button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Identity</div>
+      <button class="nav-item" onclick="showPage('card')">
+        <span class="nav-icon">💼</span> Business Card
+      </button>
+      <button class="nav-item" onclick="showPage('qr')">
+        <span class="nav-icon">⬛</span> QR Code
+      </button>
+      <button class="nav-item" onclick="showPage('contacts')">
+        <span class="nav-icon">👥</span> Contacts
+      </button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Scheduling</div>
+      <button class="nav-item" onclick="showPage('calendar')">
+        <span class="nav-icon">📅</span> Calendar
+      </button>
+      <button class="nav-item" onclick="showPage('appointments')">
+        <span class="nav-icon">🕐</span> Appointments
+      </button>
+      <button class="nav-item" onclick="showPage('availability')">
+        <span class="nav-icon">✅</span> Availability
+      </button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Communications</div>
+      <button class="nav-item" onclick="showPage('email')">
+        <span class="nav-icon">✉️</span> Email Blast
+      </button>
+      <button class="nav-item" onclick="showPage('templates')">
+        <span class="nav-icon">📝</span> Templates
+      </button>
+      <button class="nav-item" onclick="showPage('crm')">
+        <span class="nav-icon">🔗</span> CRM Integrations
+      </button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">System</div>
+      <button class="nav-item" onclick="showPage('analytics')">
+        <span class="nav-icon">📈</span> Analytics
+      </button>
+      <button class="nav-item" onclick="showPage('search')">
+        <span class="nav-icon">🔍</span> Search
+      </button>
+      <button class="nav-item" onclick="showPage('users')">
+        <span class="nav-icon">🛡️</span> Users & Roles
+      </button>
+      <button class="nav-item" onclick="showPage('audit')">
+        <span class="nav-icon">📋</span> Audit Trail
+      </button>
+      <button class="nav-item" onclick="showPage('settings')">
+        <span class="nav-icon">⚙️</span> Settings
+      </button>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">JD</div>
+      <div>
+        <div class="user-name">Jordan Davis</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="search-box">
+      <span style="color:var(--text3);font-size:13px;">🔍</span>
+      <input type="text" placeholder="Search everything..." id="global-search" oninput="globalSearch(this.value)" />
+    </div>
+    <button class="btn btn-sm" onclick="showPage('email')">✉️ New Email</button>
+    <button class="btn btn-sm btn-primary" onclick="showPage('card')">+ New Card</button>
+    <label class="toggle" title="Dark mode">
+      <input type="checkbox" id="theme-toggle" onchange="toggleTheme(this)" />
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <div class="content" id="page-content">
+    <!-- Loaded dynamically -->
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+const APP = {
+  theme: 'light',
+  currentPage: 'dashboard',
+  card: {
+    firstName:'Jordan', lastName:'Davis', jobTitle:'Senior Product Manager',
+    email:'jordan@acme.com', phone:'+1 (416) 555-0192', department:'Product',
+    company:'Acme Corp', headline:'Building products that people love 🚀',
+    profileColor:'#2563eb'
+  },
+  contacts: [
+    {name:'Sarah Chen', title:'CEO', company:'TechStart', email:'sarah@techstart.com', phone:'+1 555-0101', color:'#7c3aed'},
+    {name:'Marcus Bell', title:'Designer', company:'CreateCo', email:'marcus@createco.com', phone:'+1 555-0102', color:'#16a34a'},
+    {name:'Priya Nair', title:'CTO', company:'Nexus AI', email:'priya@nexus.ai', phone:'+1 555-0103', color:'#d97706'},
+    {name:'Tom Walsh', title:'VP Sales', company:'SalesPro', email:'tom@salespro.com', phone:'+1 555-0104', color:'#dc2626'},
+    {name:'Aisha Kone', title:'Director', company:'GrowthLab', email:'aisha@growthlab.com', phone:'+1 555-0105', color:'#0891b2'},
+  ],
+  appointments: [
+    {time:'9:00 AM', name:'Sarah Chen', type:'Strategy Call', status:'approved', date:'Today'},
+    {time:'11:30 AM', name:'Marcus Bell', type:'Design Review', status:'pending', date:'Today'},
+    {time:'2:00 PM', name:'Tom Walsh', type:'Sales Meeting', status:'approved', date:'Today'},
+    {time:'10:00 AM', name:'Priya Nair', type:'Tech Discussion', status:'pending', date:'Tomorrow'},
+  ],
+  emails: [],
+  templates: [
+    {name:'Welcome Email', subject:'Welcome to our network!', tag:'onboarding'},
+    {name:'Meeting Follow-up', subject:'Great connecting with you!', tag:'followup'},
+    {name:'Appointment Reminder', subject:'Reminder: Your appointment tomorrow', tag:'reminder'},
+    {name:'Product Update', subject:'Exciting news from our team', tag:'marketing'},
+  ],
+  availability: {
+    Mon:['9:00','10:00','11:00','14:00','15:00','16:00'],
+    Tue:['9:00','10:00','11:00','14:00'],
+    Wed:['10:00','11:00','14:00','15:00'],
+    Thu:['9:00','10:00','11:00','12:00','14:00','15:00','16:00'],
+    Fri:['9:00','10:00','14:00'],
+  },
+  notifications: [
+    {type:'appointment', icon:'📅', color:'var(--accent-light)', msg:'Sarah Chen requested a meeting for Apr 22 at 2 PM', time:'5 min ago', unread:true},
+    {type:'contact', icon:'👤', color:'var(--success-light)', msg:'New contact added: Marcus Bell from CreateCo', time:'1 hour ago', unread:true},
+    {type:'email', icon:'✉️', color:'var(--warning-light)', msg:'Scheduled email to 12 contacts sent successfully', time:'3 hours ago', unread:false},
+    {type:'calendar', icon:'🔄', color:'var(--accent-light)', msg:'Google Calendar synced — 3 new events added', time:'Yesterday', unread:false},
+    {type:'backup', icon:'💾', color:'var(--success-light)', msg:'Secure backup completed. All data protected.', time:'2 days ago', unread:false},
+  ],
+  audit: [
+    {user:'Jordan Davis', action:'Updated business card details', time:'2 min ago', type:'edit'},
+    {user:'Jordan Davis', action:'Generated QR code for business card', time:'15 min ago', type:'create'},
+    {user:'Jordan Davis', action:'Approved appointment with Sarah Chen', time:'1 hour ago', type:'approve'},
+    {user:'Jordan Davis', action:'Sent email blast to 5 contacts', time:'3 hours ago', type:'email'},
+    {user:'Jordan Davis', action:'Added contact: Marcus Bell', time:'5 hours ago', type:'create'},
+    {user:'Jordan Davis', action:'Synced Google Calendar', time:'Yesterday', type:'sync'},
+    {user:'Jordan Davis', action:'Changed availability for Thursday', time:'Yesterday', type:'edit'},
+  ],
+  users: [
+    {name:'Jordan Davis', role:'Admin', email:'jordan@acme.com', status:'active'},
+    {name:'Lisa Park', role:'Manager', email:'lisa@acme.com', status:'active'},
+    {name:'Kevin Hunt', role:'Viewer', email:'kevin@acme.com', status:'inactive'},
+  ],
+  analytics: {
+    cardViews: [42,67,53,89,72,91,115],
+    qrScans: [12,18,14,27,21,33,41],
+    days: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    topContacts: ['Sarah Chen','Marcus Bell','Priya Nair'],
+    emailOpens: 68,
+    clickRate: 34,
+    appointments: 12,
+    contactsGained: 5,
+  }
+};
+
+function showPage(page) {
+  APP.currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => {
+    if (el.getAttribute('onclick') && el.getAttribute('onclick').includes(`'${page}'`)) el.classList.add('active');
+  });
+  const titles = {
+    dashboard:'Dashboard', card:'Business Card', qr:'QR Code', contacts:'Contacts',
+    calendar:'Calendar', appointments:'Appointments', availability:'Availability',
+    email:'Email Blast', templates:'Email Templates', crm:'CRM Integrations',
+    analytics:'Analytics', search:'Search', users:'Users & Roles', audit:'Audit Trail',
+    settings:'Settings', notifications:'Notifications'
+  };
+  document.getElementById('topbar-title').textContent = titles[page] || page;
+  const content = document.getElementById('page-content');
+  content.innerHTML = '';
+  const render = {
+    dashboard: renderDashboard, card: renderCard, qr: renderQR,
+    contacts: renderContacts, calendar: renderCalendar, appointments: renderAppointments,
+    availability: renderAvailability, email: renderEmail, templates: renderTemplates,
+    crm: renderCRM, analytics: renderAnalytics, search: renderSearch,
+    users: renderUsers, audit: renderAudit, settings: renderSettings,
+    notifications: renderNotifications
+  };
+  if (render[page]) render[page](content);
+}
+
+function toggleTheme(el) {
+  document.body.classList.toggle('dark', el.checked);
+}
+
+function initials(name) {
+  return name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+}
+
+// DASHBOARD
+function renderDashboard(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div>
+      <div class="section-title">Good morning, Jordan 👋</div>
+      <div class="section-sub">Here's what's happening with your account</div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="showPage('onboarding')">🚀 Onboarding Guide</button>
+  </div>
+  <div class="grid4" style="margin-bottom:20px;">
+    <div class="stat-card"><div class="stat-label">Card Views</div><div class="stat-value" style="color:var(--accent)">847</div><div class="stat-change">↑ 24% this week</div></div>
+    <div class="stat-card"><div class="stat-label">QR Scans</div><div class="stat-value" style="color:var(--accent2)">201</div><div class="stat-change">↑ 18% this week</div></div>
+    <div class="stat-card"><div class="stat-label">Appointments</div><div class="stat-value" style="color:var(--success)">12</div><div class="stat-change">↑ 3 this week</div></div>
+    <div class="stat-card"><div class="stat-label">Contacts</div><div class="stat-value" style="color:var(--warning)">${APP.contacts.length}</div><div class="stat-change">↑ 2 new this week</div></div>
+  </div>
+  <div class="grid2" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-title">📅 Upcoming Appointments</div>
+      ${APP.appointments.filter(a=>a.date==='Today').map(a=>`
+      <div class="appt-row">
+        <div class="appt-time">${a.time}</div>
+        <div>
+          <div class="appt-name">${a.name}</div>
+          <div class="text-xs text-muted">${a.type}</div>
+        </div>
+        <span class="badge ${a.status==='approved'?'badge-green':'badge-amber'}">${a.status}</span>
+        ${a.status==='pending'?`<div class="appt-actions"><button class="btn btn-sm" style="color:var(--success);border-color:var(--success)" onclick="approveAppt(this)">✓</button><button class="btn btn-sm" style="color:var(--danger);border-color:var(--danger)">✕</button></div>`:''}
+      </div>`).join('')}
+      <button class="btn btn-sm w-full mt-12" onclick="showPage('appointments')">View all →</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🔔 Recent Notifications</div>
+      ${APP.notifications.slice(0,3).map(n=>`
+      <div class="notif-item" style="border:none;padding:10px 0;">
+        <div class="notif-icon-wrap" style="background:${n.color};font-size:14px;">${n.icon}</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;">${n.msg}</div>
+          <div class="text-xs text-muted mt-8">${n.time}</div>
+        </div>
+        ${n.unread?'<div style="width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;"></div>':''}
+      </div>`).join('')}
+      <button class="btn btn-sm w-full mt-12" onclick="showPage('notifications')">View all →</button>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">📊 Engagement This Week</div>
+      <div class="chart-bar" id="mini-chart"></div>
+      <div style="display:flex;gap:6px;margin-top:4px;">${APP.analytics.days.map(d=>`<div class="bar-label" style="flex:1;">${d}</div>`).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚡ Quick Actions</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        ${[
+          {icon:'💼',label:'Edit Card',page:'card'},
+          {icon:'⬛',label:'Share QR',page:'qr'},
+          {icon:'✉️',label:'Send Email',page:'email'},
+          {icon:'📅',label:'Set Availability',page:'availability'},
+          {icon:'📝',label:'New Template',page:'templates'},
+          {icon:'📈',label:'View Analytics',page:'analytics'},
+        ].map(q=>`<button class="btn" style="justify-content:flex-start;gap:10px;" onclick="showPage('${q.page}')"><span style="font-size:16px;">${q.icon}</span>${q.label}</button>`).join('')}
+      </div>
+    </div>
+  </div>`;
+  setTimeout(()=>{
+    const chart = document.getElementById('mini-chart');
+    if (!chart) return;
+    const max = Math.max(...APP.analytics.cardViews);
+    chart.innerHTML = APP.analytics.cardViews.map((v,i)=>`
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div class="bar" style="width:100%;height:${Math.round(v/max*110)}px;" title="Views: ${v}"></div>
+      </div>`).join('');
+  },50);
+}
+
+function approveAppt(btn) {
+  const row = btn.closest('.appt-row');
+  const badge = row.querySelector('.badge');
+  badge.className = 'badge badge-green';
+  badge.textContent = 'approved';
+  btn.closest('.appt-actions').remove();
+  showToast('Appointment approved! Email sent to customer.');
+}
+
+// BUSINESS CARD
+function renderCard(el) {
+  const c = APP.card;
+  const avatarInitials = `${c.firstName[0]}${c.lastName[0]}`;
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Digital Business Card</div><div class="section-sub">Customize your professional identity</div></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-sm" onclick="addToWallet()">🍎 Add to Wallet</button>
+      <button class="btn btn-sm" onclick="connectWatch()">⌚ Connect Watch</button>
+      <button class="btn btn-sm btn-primary" onclick="showPage('qr')">⬛ Generate QR</button>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">✏️ Card Details</div>
+      <div class="tabs">
+        <button class="tab active" onclick="cardTab(this,'basic')">Basic Info</button>
+        <button class="tab" onclick="cardTab(this,'appearance')">Appearance</button>
+        <button class="tab" onclick="cardTab(this,'social')">Social Links</button>
+      </div>
+      <div id="card-basic">
+        <div class="grid2">
+          <div class="form-group"><label class="form-label">First Name</label><input class="form-input" value="${c.firstName}" oninput="APP.card.firstName=this.value;updateCardPreview()" /></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" value="${c.lastName}" oninput="APP.card.lastName=this.value;updateCardPreview()" /></div>
+        </div>
+        <div class="form-group"><label class="form-label">Job Title</label><input class="form-input" value="${c.jobTitle}" oninput="APP.card.jobTitle=this.value;updateCardPreview()" /></div>
+        <div class="grid2">
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" value="${c.email}" oninput="APP.card.email=this.value;updateCardPreview()" /></div>
+          <div class="form-group"><label class="form-label">Phone</label><input class="form-input" value="${c.phone}" oninput="APP.card.phone=this.value;updateCardPreview()" /></div>
+        </div>
+        <div class="grid2">
+          <div class="form-group"><label class="form-label">Department</label><input class="form-input" value="${c.department}" oninput="APP.card.department=this.value;updateCardPreview()" /></div>
+          <div class="form-group"><label class="form-label">Company</label><input class="form-input" value="${c.company}" oninput="APP.card.company=this.value;updateCardPreview()" /></div>
+        </div>
+        <div class="form-group"><label class="form-label">Headline / Bio</label><textarea class="form-input" oninput="APP.card.headline=this.value;updateCardPreview()">${c.headline}</textarea></div>
+        <button class="btn btn-primary w-full" onclick="showToast('Card saved! ✓')">💾 Save Changes</button>
+      </div>
+      <div id="card-appearance" style="display:none;">
+        <div class="form-group"><label class="form-label">Profile Color</label><input type="color" class="form-input" style="height:40px;" value="${c.profileColor}" oninput="APP.card.profileColor=this.value;updateCardPreview()" /></div>
+        <div class="form-group"><label class="form-label">Background Image URL</label><input class="form-input" placeholder="https://..." oninput="APP.card.bgImage=this.value;updateCardPreview()" /></div>
+        <div class="form-group"><label class="form-label">Profile Picture URL</label><input class="form-input" placeholder="https://..." /></div>
+        <div class="form-group"><label class="form-label">Card Theme</label>
+          <select class="form-input" onchange="APP.card.theme=this.value;updateCardPreview()">
+            <option>Professional Blue</option><option>Deep Purple</option><option>Emerald Green</option><option>Charcoal Dark</option>
+          </select>
+        </div>
+        <button class="btn btn-primary w-full" onclick="showToast('Appearance saved! ✓')">💾 Save Appearance</button>
+      </div>
+      <div id="card-social" style="display:none;">
+        ${['LinkedIn','Twitter/X','GitHub','Website','Instagram'].map(s=>`
+        <div class="form-group"><label class="form-label">${s}</label><input class="form-input" placeholder="https://${s.toLowerCase().replace('/x','').replace('/','')}..." /></div>`).join('')}
+        <button class="btn btn-primary w-full" onclick="showToast('Social links saved! ✓')">💾 Save Links</button>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">👁️ Live Preview</div>
+        <div class="biz-card" id="card-preview">
+          <div class="biz-card-bg" id="card-bg" style="background:linear-gradient(135deg,${c.profileColor} 0%,#7c3aed 100%);"></div>
+          <div class="biz-card-content">
+            <div class="biz-avatar" id="card-avatar" style="background:${c.profileColor}20;color:${c.profileColor};">${avatarInitials}</div>
+            <div class="biz-name" id="card-name">${c.firstName} ${c.lastName}</div>
+            <div class="biz-title" id="card-job">${c.jobTitle} · <span id="card-dept">${c.department}</span></div>
+            <div class="biz-company" id="card-company">${c.company}</div>
+            <div class="biz-headline" id="card-headline">${c.headline}</div>
+            <div class="biz-divider"></div>
+            <div class="biz-info-row"><div class="biz-info-icon" style="color:${c.profileColor}">📧</div><span id="card-email">${c.email}</span></div>
+            <div class="biz-info-row"><div class="biz-info-icon" style="color:${c.profileColor}">📞</div><span id="card-phone">${c.phone}</span></div>
+            <div class="biz-card-actions">
+              <button class="btn btn-primary btn-sm">💾 Save Contact</button>
+              <button class="btn btn-sm" onclick="showPage('calendar')">📅 Book Meeting</button>
+              <button class="btn btn-sm" onclick="showPage('qr')">⬛ QR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📲 Customer Contact Capture</div>
+        <div class="text-sm text-muted" style="margin-bottom:12px;">When customers scan your QR, they can leave their details:</div>
+        <div class="grid2">
+          <div class="form-group"><label class="form-label">Customer First Name</label><input class="form-input" placeholder="Jane" /></div>
+          <div class="form-group"><label class="form-label">Customer Last Name</label><input class="form-input" placeholder="Smith" /></div>
+        </div>
+        <div class="form-group"><label class="form-label">Their Email</label><input class="form-input" placeholder="jane@example.com" /></div>
+        <div class="form-group"><label class="form-label">Their Phone</label><input class="form-input" placeholder="+1 555-0199" /></div>
+        <div class="grid2">
+          <div class="form-group"><label class="form-label">Company</label><input class="form-input" placeholder="ACME Corp" /></div>
+          <div class="form-group"><label class="form-label">Title</label><input class="form-input" placeholder="CEO" /></div>
+        </div>
+        <button class="btn btn-primary w-full" onclick="showToast('Contact saved to your list! ✓')">➕ Add to My Contacts</button>
+      </div>
+    </div>
+  </div>`;
+}
+function cardTab(btn, tab) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['basic','appearance','social'].forEach(t => {
+    const el = document.getElementById(`card-${t}`);
+    if (el) el.style.display = t===tab?'block':'none';
+  });
+}
+function updateCardPreview() {
+  const c = APP.card;
+  const av = initials(`${c.firstName} ${c.lastName}`);
+  const set = (id,val) => { const el=document.getElementById(id); if(el) el.textContent=val; };
+  set('card-name',`${c.firstName} ${c.lastName}`);
+  set('card-job',`${c.jobTitle} · `);
+  set('card-dept',c.department);
+  set('card-company',c.company);
+  set('card-headline',c.headline);
+  set('card-email',c.email);
+  set('card-phone',c.phone);
+  const avatar = document.getElementById('card-avatar');
+  const bg = document.getElementById('card-bg');
+  if (avatar) { avatar.textContent = av; avatar.style.color = c.profileColor; avatar.style.background = c.profileColor+'20'; }
+  if (bg) bg.style.background = `linear-gradient(135deg,${c.profileColor} 0%,#7c3aed 100%)`;
+}
+
+// QR CODE
+function renderQR(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">QR Code Generator</div><div class="section-sub">Share your digital card anywhere</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+      <div class="card-title" style="align-self:flex-start;">⬛ Your Unique QR Code</div>
+      <div class="qr-container" id="qr-wrap">
+        <div id="qr-canvas"></div>
+        <div style="font-size:12px;color:var(--text3);">cybrbooking.app/card/jordan-davis-9a2f</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <button class="btn btn-primary" onclick="showToast('QR downloaded as PNG ✓')">⬇️ Download PNG</button>
+        <button class="btn" onclick="showToast('QR downloaded as SVG ✓')">⬇️ Download SVG</button>
+        <button class="btn" onclick="showToast('Link copied! ✓')">🔗 Copy Link</button>
+        <button class="btn" onclick="addToWallet()">🍎 Wallet</button>
+        <button class="btn" onclick="connectWatch()">⌚ Watch</button>
+      </div>
+      <div class="card" style="width:100%;margin-top:4px;">
+        <div class="card-title" style="font-size:13px;">📊 QR Scan Stats</div>
+        <div class="grid2">
+          <div class="stat-card"><div class="stat-label">Total Scans</div><div class="stat-value" style="font-size:20px;color:var(--accent)">201</div></div>
+          <div class="stat-card"><div class="stat-label">This Week</div><div class="stat-value" style="font-size:20px;color:var(--success)">41</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">🎨 QR Customization</div>
+        <div class="form-group"><label class="form-label">Foreground Color</label><input type="color" class="form-input" style="height:40px;" value="#2563eb" onchange="regenerateQR(this.value)" /></div>
+        <div class="form-group"><label class="form-label">QR Style</label>
+          <select class="form-input">
+            <option>Standard</option><option>Rounded</option><option>Dots</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Error Correction</label>
+          <select class="form-input"><option>Medium (M)</option><option>Low (L)</option><option>Quartile (Q)</option><option>High (H)</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Add Logo to QR</label><input type="file" class="form-input" style="padding:6px;" /></div>
+        <button class="btn btn-primary w-full" onclick="regenerateQR()">🔄 Regenerate QR</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📱 Share Options</div>
+        ${[
+          {icon:'💬',label:'iMessage','sub':'Share via Apple Messages'},
+          {icon:'🟢',label:'WhatsApp','sub':'Share to WhatsApp contacts'},
+          {icon:'💼',label:'LinkedIn','sub':'Post to LinkedIn profile'},
+          {icon:'📧',label:'Email','sub':'Send QR via email blast'},
+        ].map(s=>`
+        <div class="contact-row" onclick="showToast('Opening ${s.label}...')">
+          <div class="notif-icon-wrap" style="background:var(--surface2);font-size:18px;">${s.icon}</div>
+          <div><div class="contact-name">${s.label}</div><div class="contact-detail">${s.sub}</div></div>
+          <span style="color:var(--text3);margin-left:auto;">→</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+  setTimeout(()=>{
+    const qrEl = document.getElementById('qr-canvas');
+    if (!qrEl) return;
+    try {
+      new QRCode(qrEl, {
+        text: `https://cybrbooking.app/card/jordan-davis-9a2f`,
+        width: 200, height: 200,
+        colorDark: '#2563eb', colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } catch(e) {
+      qrEl.innerHTML = '<div style="width:200px;height:200px;background:#f0f4ff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#2563eb;">QR Code Preview</div>';
+    }
+  }, 100);
+}
+function regenerateQR(color) {
+  showToast('QR code regenerated! ✓');
+}
+
+// CONTACTS
+function renderContacts(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Contacts</div><div class="section-sub">${APP.contacts.length} contacts in your network</div></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-sm" onclick="showToast('Syncing with CRM...')">🔗 Sync CRM</button>
+      <button class="btn btn-sm" onclick="showToast('Contacts exported! ✓')">⬇️ Export CSV</button>
+      <button class="btn btn-sm btn-primary" onclick="addContactModal()">+ Add Contact</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active">All Contacts</button>
+      <button class="tab">Recent</button>
+      <button class="tab">From QR Scans</button>
+    </div>
+    <div class="scrollable">
+      ${APP.contacts.map((c,i)=>`
+      <div class="contact-row">
+        <div class="contact-avatar" style="background:${c.color}20;color:${c.color};">${initials(c.name)}</div>
+        <div style="flex:1;">
+          <div class="contact-name">${c.name}</div>
+          <div class="contact-detail">${c.title} · ${c.company}</div>
+          <div class="contact-detail">${c.email} · ${c.phone}</div>
+        </div>
+        <div class="contact-actions">
+          <button class="btn btn-sm" onclick="showToast('Composing email to ${c.name}...')">✉️</button>
+          <button class="btn btn-sm" onclick="showPage('calendar')">📅</button>
+          <span class="badge badge-blue">QR</span>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function addContactModal() { showToast('Add contact form would open here'); }
+
+// CALENDAR
+function renderCalendar(el) {
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date();
+  const year = today.getFullYear(), month = today.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  let calHTML = `<div class="cal-grid">${days.map(d=>`<div class="cal-day-header">${d}</div>`).join('')}`;
+  for (let i=0;i<firstDay;i++) calHTML += `<div class="cal-day other-month">${new Date(year,month,-(firstDay-i-1)).getDate()}</div>`;
+  for (let d=1;d<=daysInMonth;d++) {
+    const isToday = d===today.getDate();
+    const hasEvent = [5,8,12,15,19,22,25].includes(d);
+    const isBooked = [8,15,22].includes(d);
+    const isAvail = [5,12,19,25].includes(d);
+    calHTML += `<div class="cal-day ${isToday?'today':''} ${!isToday&&isBooked?'booked':''} ${!isToday&&!isBooked&&isAvail?'available':''} ${hasEvent&&!isBooked&&!isAvail?'has-event':''}">${d}</div>`;
+  }
+  calHTML += '</div>';
+
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Calendar</div><div class="section-sub">Manage your schedule and sync with external calendars</div></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-sm" onclick="showToast('Syncing Google Calendar...')">🔄 Sync Google</button>
+      <button class="btn btn-sm" onclick="showToast('iCalendar synced! ✓')">📅 iCalendar</button>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="flex justify-between items-center mb-16">
+        <div class="font-semibold" style="font-size:16px;">${monthNames[month]} ${year}</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-icon btn-sm">‹</button>
+          <button class="btn btn-icon btn-sm">›</button>
+        </div>
+      </div>
+      ${calHTML}
+      <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;"><div style="width:12px;height:12px;border-radius:3px;background:var(--success-light);border:1px solid var(--success);"></div><span class="text-xs text-muted">Available</span></div>
+        <div style="display:flex;align-items:center;gap:6px;"><div style="width:12px;height:12px;border-radius:3px;background:var(--warning-light);border:1px solid var(--warning);"></div><span class="text-xs text-muted">Booked</span></div>
+        <div style="display:flex;align-items:center;gap:6px;"><div style="width:12px;height:12px;border-radius:3px;background:var(--accent);border-radius:50%;"></div><span class="text-xs text-muted">Today</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">🔗 Calendar Integrations</div>
+        ${[
+          {icon:'🗓️',label:'Google Calendar',status:'Connected',color:'badge-green'},
+          {icon:'🍎',label:'Apple iCalendar',status:'Connect',color:'badge-blue'},
+          {icon:'🏢',label:'Outlook Calendar',status:'Connect',color:'badge-blue'},
+          {icon:'📅',label:'Calendly',status:'Connect',color:'badge-blue'},
+        ].map(c=>`
+        <div class="contact-row">
+          <div style="font-size:22px;">${c.icon}</div>
+          <div class="contact-name" style="flex:1;">${c.label}</div>
+          <button class="btn btn-sm ${c.status==='Connected'?'':'btn-primary'}" onclick="showToast('${c.status==='Connected'?'Disconnecting':'Connecting'} ${c.label}...')">${c.status}</button>
+        </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title">📅 Today's Events</div>
+        ${APP.appointments.filter(a=>a.date==='Today').map(a=>`
+        <div class="appt-row">
+          <div class="appt-time">${a.time}</div>
+          <div>
+            <div class="appt-name" style="font-size:13px;">${a.name}</div>
+            <div class="text-xs text-muted">${a.type}</div>
+          </div>
+          <span class="badge ${a.status==='approved'?'badge-green':'badge-amber'}">${a.status}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// APPOINTMENTS
+function renderAppointments(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Appointments</div><div class="section-sub">Manage all booking requests</div></div>
+    <button class="btn btn-sm btn-primary" onclick="showToast('New time slot added')">+ Add Slot</button>
+  </div>
+  <div class="tabs">
+    <button class="tab active">All</button>
+    <button class="tab">Pending (${APP.appointments.filter(a=>a.status==='pending').length})</button>
+    <button class="tab">Approved</button>
+  </div>
+  <div class="card">
+    ${['Today','Tomorrow'].map(date=>`
+    <div style="margin-bottom:16px;">
+      <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">${date}</div>
+      ${APP.appointments.filter(a=>a.date===date).map((a,i)=>`
+      <div class="appt-row" style="margin-bottom:8px;">
+        <div style="width:8px;height:8px;border-radius:50%;background:${a.status==='approved'?'var(--success)':'var(--warning)'};flex-shrink:0;"></div>
+        <div class="appt-time">${a.time}</div>
+        <div style="flex:1;">
+          <div class="appt-name">${a.name}</div>
+          <div class="text-xs text-muted">${a.type}</div>
+        </div>
+        <span class="badge ${a.status==='approved'?'badge-green':'badge-amber'}">${a.status}</span>
+        ${a.status==='pending'?`<div class="appt-actions">
+          <button class="btn btn-sm" style="color:var(--success);border-color:var(--success);" onclick="this.closest('.appt-row').querySelector('.badge').className='badge badge-green';this.closest('.appt-row').querySelector('.badge').textContent='approved';this.closest('.appt-actions').remove();showToast('Approved! Email sent to ${a.name} ✓');">✓ Approve</button>
+          <button class="btn btn-sm" style="color:var(--danger);border-color:var(--danger);">✕ Decline</button>
+        </div>`:`<button class="btn btn-sm" onclick="showToast('Reschedule dialog...')">↔️ Reschedule</button>`}
+      </div>`).join('')}
+    </div>`).join('')}
+  </div>`;
+}
+
+// AVAILABILITY
+function renderAvailability(el) {
+  const times = ['9:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
+  const days = ['Mon','Tue','Wed','Thu','Fri'];
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Availability Settings</div><div class="section-sub">Set when customers can book meetings with you</div></div>
+    <button class="btn btn-primary btn-sm" onclick="showToast('Availability saved! ✓')">💾 Save</button>
+  </div>
+  <div class="card">
+    <div class="card-title">📆 Weekly Schedule</div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;min-width:500px;">
+        <thead><tr><th style="text-align:left;padding:8px;font-size:12px;color:var(--text3);font-weight:500;">Time</th>${days.map(d=>`<th style="text-align:center;padding:8px;font-size:12px;color:var(--text3);font-weight:500;">${d}</th>`).join('')}</tr></thead>
+        <tbody>${times.map(t=>`
+          <tr>${['',...days].map((d,i)=>i===0
+            ?`<td style="padding:7px 8px;font-size:12px;color:var(--text2);white-space:nowrap;">${t}</td>`
+            :`<td style="text-align:center;padding:4px;">
+              <label class="toggle" style="margin:auto;">
+                <input type="checkbox" ${(APP.availability[d]||[]).includes(t)?'checked':''} onchange="toggleSlot('${d}','${t}',this.checked)" />
+                <span class="toggle-slider"></span>
+              </label>
+            </td>`).join('')}</tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:16px;">
+    <div class="card">
+      <div class="card-title">⚙️ Booking Rules</div>
+      <div class="form-group"><label class="form-label">Minimum notice (hours)</label><input class="form-input" value="24" type="number" /></div>
+      <div class="form-group"><label class="form-label">Meeting duration</label>
+        <select class="form-input"><option>30 minutes</option><option>45 minutes</option><option>1 hour</option><option>Custom</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Buffer time between meetings</label>
+        <select class="form-input"><option>15 minutes</option><option>30 minutes</option><option>None</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Max bookings per day</label><input class="form-input" value="5" type="number" /></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📧 Notification Settings</div>
+      ${[
+        {label:'Email on new booking request', checked:true},
+        {label:'Email when booking approved', checked:true},
+        {label:'SMS reminders to customer', checked:false},
+        {label:'Calendar sync on approval', checked:true},
+        {label:'24h reminder to both parties', checked:true},
+      ].map(n=>`
+      <div class="flex justify-between items-center" style="margin-bottom:14px;">
+        <span style="font-size:13px;">${n.label}</span>
+        <label class="toggle"><input type="checkbox" ${n.checked?'checked':''} /><span class="toggle-slider"></span></label>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function toggleSlot(day, time, checked) {
+  if (!APP.availability[day]) APP.availability[day] = [];
+  if (checked) { if (!APP.availability[day].includes(time)) APP.availability[day].push(time); }
+  else { APP.availability[day] = APP.availability[day].filter(t=>t!==time); }
+}
+
+// EMAIL BLAST
+function renderEmail(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Email Blast</div><div class="section-sub">Send personalized emails individually (not as group)</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">✉️ Compose Email</div>
+      <div class="form-group">
+        <label class="form-label">Template (optional)</label>
+        <select class="form-input" onchange="loadTemplate(this.value)">
+          <option value="">— Start from scratch —</option>
+          ${APP.templates.map(t=>`<option value="${t.name}">${t.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Subject</label><input class="form-input" id="email-subject" placeholder="Your email subject..." /></div>
+      <div class="form-group"><label class="form-label">Message Body</label><textarea class="form-input" id="email-body" style="min-height:140px;" placeholder="Hi {{firstName}},&#10;&#10;Write your message here...&#10;&#10;Best regards,&#10;{{senderName}}"></textarea></div>
+      <div class="form-group">
+        <label class="form-label">Schedule for later</label>
+        <input class="form-input" type="datetime-local" />
+      </div>
+      <div class="flex gap-8">
+        <button class="btn btn-sm" onclick="showToast('Preview email...')">👁️ Preview</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="sendBlast()">🚀 Send Individually</button>
+      </div>
+      <div style="margin-top:10px;padding:10px;background:var(--accent-light);border-radius:var(--radius-sm);">
+        <div style="font-size:12px;color:var(--accent);">ℹ️ Each email is sent individually with personalized {{firstName}} merge tags — not as a group/BCC.</div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">👥 Select Recipients</div>
+        <div class="form-group"><input class="form-input" placeholder="🔍 Search contacts..." /></div>
+        <div class="scrollable" style="max-height:240px;">
+          ${APP.contacts.map((c,i)=>`
+          <div class="contact-row">
+            <input type="checkbox" id="rec-${i}" style="width:16px;height:16px;cursor:pointer;" onchange="updateRecipCount()" />
+            <div class="contact-avatar" style="background:${c.color}20;color:${c.color};">${initials(c.name)}</div>
+            <div style="flex:1;">
+              <div class="contact-name">${c.name}</div>
+              <div class="contact-detail">${c.email}</div>
+            </div>
+          </div>`).join('')}
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:12px;color:var(--text3);">Selected: <span id="recip-count" style="color:var(--accent);font-weight:600;">0</span> contacts</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 Email Analytics</div>
+        <div class="grid2">
+          <div class="stat-card"><div class="stat-label">Open Rate</div><div class="stat-value" style="font-size:20px;color:var(--success)">${APP.analytics.emailOpens}%</div></div>
+          <div class="stat-card"><div class="stat-label">Click Rate</div><div class="stat-value" style="font-size:20px;color:var(--accent)">${APP.analytics.clickRate}%</div></div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="flex justify-between text-xs text-muted mt-8"><span>Delivered</span><span>23/23</span></div>
+          <div class="progress mt-8"><div class="progress-bar green" style="width:100%;"></div></div>
+          <div class="flex justify-between text-xs text-muted mt-8"><span>Opened</span><span>${APP.analytics.emailOpens}%</span></div>
+          <div class="progress mt-8"><div class="progress-bar" style="width:${APP.analytics.emailOpens}%;"></div></div>
+          <div class="flex justify-between text-xs text-muted mt-8"><span>Clicked</span><span>${APP.analytics.clickRate}%</span></div>
+          <div class="progress mt-8"><div class="progress-bar" style="width:${APP.analytics.clickRate}%;background:var(--accent2);"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function updateRecipCount() {
+  const count = document.querySelectorAll('[id^="rec-"]:checked').length;
+  const el = document.getElementById('recip-count');
+  if (el) el.textContent = count;
+}
+function loadTemplate(name) {
+  const t = APP.templates.find(t=>t.name===name);
+  if (t) {
+    const s = document.getElementById('email-subject');
+    if (s) s.value = t.subject;
+    showToast(`Template "${name}" loaded ✓`);
+  }
+}
+function sendBlast() {
+  const count = document.querySelectorAll('[id^="rec-"]:checked').length;
+  if (count === 0) { showToast('Select at least one recipient first!'); return; }
+  showToast(`Sending ${count} individual emails... ✓`);
+}
+
+// TEMPLATES
+function renderTemplates(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Email Templates</div><div class="section-sub">Create and manage reusable email templates</div></div>
+    <button class="btn btn-primary btn-sm" onclick="showToast('New template editor...')">+ New Template</button>
+  </div>
+  <div class="grid2">
+    <div>
+      ${APP.templates.map((t,i)=>`
+      <div class="card" style="margin-bottom:12px;cursor:pointer;" onclick="editTemplate(${i})">
+        <div class="flex justify-between items-center mb-16" style="margin-bottom:10px;">
+          <div class="font-medium">${t.name}</div>
+          <span class="tag">${t.tag}</span>
+        </div>
+        <div class="text-sm text-muted">${t.subject}</div>
+        <div class="flex gap-8 mt-12">
+          <button class="btn btn-sm" onclick="event.stopPropagation();showToast('Editing template...')">✏️ Edit</button>
+          <button class="btn btn-sm" onclick="event.stopPropagation();showToast('Duplicating...')">📋 Duplicate</button>
+          <button class="btn btn-sm" onclick="event.stopPropagation();showPage('email')">🚀 Use</button>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">✏️ Template Editor</div>
+      <div class="form-group"><label class="form-label">Template Name</label><input class="form-input" placeholder="My Template" /></div>
+      <div class="form-group"><label class="form-label">Tag / Category</label>
+        <select class="form-input"><option>onboarding</option><option>followup</option><option>reminder</option><option>marketing</option><option>custom</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Subject Line</label><input class="form-input" placeholder="Email subject..." /></div>
+      <div class="form-group"><label class="form-label">Body</label>
+        <textarea class="form-input" style="min-height:180px;" placeholder="Use {{firstName}}, {{lastName}}, {{company}}, {{date}}, {{bookingLink}} as merge tags..."></textarea>
+      </div>
+      <div style="margin-bottom:12px;padding:10px;background:var(--surface2);border-radius:var(--radius-sm);">
+        <div class="text-xs text-muted">Available merge tags:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+          ${['{{firstName}}','{{lastName}}','{{company}}','{{date}}','{{bookingLink}}','{{senderName}}'].map(t=>`<span class="tag" style="cursor:pointer;font-size:10px;" onclick="showToast('Tag copied!')">${t}</span>`).join('')}
+        </div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn btn-sm">👁️ Preview</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="showToast('Template saved! ✓')">💾 Save Template</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// CRM
+function renderCRM(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">CRM Integrations</div><div class="section-sub">Connect your favorite CRM for seamless contact management</div></div>
+  </div>
+  <div class="grid2">
+    ${[
+      {name:'Salesforce',icon:'☁️',status:'Connect',desc:'Industry leading CRM with full contact & deal sync',color:'#00a1e0'},
+      {name:'HubSpot',icon:'🟠',status:'Connected',desc:'Inbound marketing, sales & service platform',color:'#ff7a59'},
+      {name:'Pipedrive',icon:'🔵',status:'Connect',desc:'Sales pipeline management & deal tracking',color:'#2c3e50'},
+      {name:'Zoho CRM',icon:'🟣',status:'Connect',desc:'Multichannel CRM with AI-powered insights',color:'#e42527'},
+      {name:'Notion',icon:'⬛',status:'Connect',desc:'Flexible workspace for notes & contact tracking',color:'#000000'},
+      {name:'Airtable',icon:'🟡',status:'Connect',desc:'Spreadsheet-database hybrid for contact lists',color:'#fcb400'},
+    ].map(c=>`
+    <div class="card">
+      <div class="flex gap-12 items-center" style="margin-bottom:12px;">
+        <div style="font-size:28px;">${c.icon}</div>
+        <div>
+          <div class="font-semibold" style="font-size:15px;">${c.name}</div>
+          <div class="text-sm text-muted">${c.desc}</div>
+        </div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn ${c.status==='Connected'?'':'btn-primary'} btn-sm" style="flex:1;" onclick="showToast('${c.status==='Connected'?'Managing':'Connecting to'} ${c.name}...')">${c.status==='Connected'?'⚙️ Manage':'🔗 Connect'}</button>
+        ${c.status==='Connected'?`<button class="btn btn-sm" onclick="showToast('Syncing ${c.name}...')">🔄 Sync</button>`:''}
+      </div>
+      ${c.status==='Connected'?`<div class="badge badge-green mt-8">● Connected</div>`:''}
+    </div>`).join('')}
+  </div>`;
+}
+
+// ANALYTICS
+function renderAnalytics(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Analytics & Reporting</div><div class="section-sub">Track engagement and performance metrics</div></div>
+    <div style="display:flex;gap:8px;">
+      <select class="form-input" style="width:auto;padding:7px 12px;font-size:13px;"><option>Last 7 days</option><option>Last 30 days</option><option>Last 90 days</option></select>
+      <button class="btn btn-sm" onclick="showToast('Report exported! ✓')">⬇️ Export Report</button>
+    </div>
+  </div>
+  <div class="grid4" style="margin-bottom:20px;">
+    <div class="stat-card"><div class="stat-label">Card Views</div><div class="stat-value" style="color:var(--accent)">847</div><div class="stat-change">↑ 24%</div></div>
+    <div class="stat-card"><div class="stat-label">QR Scans</div><div class="stat-value" style="color:var(--accent2)">201</div><div class="stat-change">↑ 18%</div></div>
+    <div class="stat-card"><div class="stat-label">Email Opens</div><div class="stat-value" style="color:var(--success)">${APP.analytics.emailOpens}%</div><div class="stat-change">↑ 6%</div></div>
+    <div class="stat-card"><div class="stat-label">New Contacts</div><div class="stat-value" style="color:var(--warning)">${APP.analytics.contactsGained}</div><div class="stat-change">This week</div></div>
+  </div>
+  <div class="grid2" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-title">📊 Card Views This Week</div>
+      <div class="chart-bar" id="analytics-views" style="height:150px;"></div>
+      <div style="display:flex;gap:6px;margin-top:4px;">${APP.analytics.days.map(d=>`<div class="bar-label" style="flex:1;">${d}</div>`).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-title">⬛ QR Scans This Week</div>
+      <div class="chart-bar" id="analytics-qr" style="height:150px;"></div>
+      <div style="display:flex;gap:6px;margin-top:4px;">${APP.analytics.days.map(d=>`<div class="bar-label" style="flex:1;">${d}</div>`).join('')}</div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">📈 Engagement Breakdown</div>
+      ${[
+        {label:'Card Views',value:847,max:1000,color:'var(--accent)'},
+        {label:'QR Scans',value:201,max:1000,color:'var(--accent2)'},
+        {label:'Contact Saves',value:134,max:1000,color:'var(--success)'},
+        {label:'Meeting Bookings',value:APP.analytics.appointments,max:50,color:'var(--warning)'},
+        {label:'Email Opens',value:APP.analytics.emailOpens,max:100,color:'var(--success)'},
+      ].map(m=>`
+      <div style="margin-bottom:12px;">
+        <div class="flex justify-between text-sm" style="margin-bottom:5px;"><span>${m.label}</span><span class="font-medium">${m.value}</span></div>
+        <div class="progress"><div class="progress-bar" style="width:${Math.round(m.value/m.max*100)}%;background:${m.color};"></div></div>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">👥 Top Engaged Contacts</div>
+      ${APP.contacts.slice(0,4).map((c,i)=>`
+      <div class="contact-row" style="padding:10px 0;">
+        <div style="font-size:13px;font-weight:600;color:var(--text3);min-width:20px;">#${i+1}</div>
+        <div class="contact-avatar" style="background:${c.color}20;color:${c.color};width:30px;height:30px;font-size:11px;">${initials(c.name)}</div>
+        <div style="flex:1;">
+          <div class="contact-name" style="font-size:13px;">${c.name}</div>
+          <div class="contact-detail">${c.company}</div>
+        </div>
+        <div class="text-xs text-muted">${[12,9,7,5][i]} interactions</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+  setTimeout(()=>{
+    const renderChart = (id, data, color) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const max = Math.max(...data);
+      el.innerHTML = data.map(v=>`
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+          <div class="bar" style="width:100%;height:${Math.round(v/max*140)}px;background:${color}22;" onmouseover="this.style.background='${color}'" onmouseout="this.style.background='${color}22'" title="${v}"></div>
+        </div>`).join('');
+    };
+    renderChart('analytics-views', APP.analytics.cardViews, '#2563eb');
+    renderChart('analytics-qr', APP.analytics.qrScans, '#7c3aed');
+  }, 50);
+}
+
+// SEARCH
+function renderSearch(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Search</div><div class="section-sub">Find past communications, contacts, and events</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px;">
+    <div style="display:flex;gap:10px;">
+      <input class="form-input" style="flex:1;" placeholder="🔍 Search emails, contacts, appointments..." id="search-input" oninput="doSearch(this.value)" autofocus />
+      <select class="form-input" style="width:auto;"><option>All</option><option>Emails</option><option>Contacts</option><option>Appointments</option></select>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+      ${['Sarah Chen','Meeting','Follow-up','Google','Appointment'].map(t=>`<span class="tag" style="cursor:pointer;" onclick="doSearch('${t}')">${t}</span>`).join('')}
+    </div>
+  </div>
+  <div id="search-results">
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <div class="empty-text">Type to search across all your data</div>
+    </div>
+  </div>`;
+}
+function doSearch(q) {
+  const res = document.getElementById('search-results');
+  if (!res || !q.trim()) { if(res) res.innerHTML=`<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Type to search across all your data</div></div>`; return; }
+  const results = [
+    ...APP.contacts.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.company.toLowerCase().includes(q.toLowerCase())).map(c=>({type:'Contact',icon:'👤',title:c.name,sub:`${c.title} · ${c.company}`,color:c.color})),
+    ...APP.appointments.filter(a=>a.name.toLowerCase().includes(q.toLowerCase())||a.type.toLowerCase().includes(q.toLowerCase())).map(a=>({type:'Appointment',icon:'📅',title:a.name,sub:`${a.type} · ${a.time} ${a.date}`})),
+    ...APP.templates.filter(t=>t.name.toLowerCase().includes(q.toLowerCase())||t.subject.toLowerCase().includes(q.toLowerCase())).map(t=>({type:'Template',icon:'📝',title:t.name,sub:t.subject})),
+  ];
+  res.innerHTML = results.length ? results.map(r=>`
+    <div class="contact-row" style="border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;">
+      <div style="font-size:20px;">${r.icon}</div>
+      <div style="flex:1;"><div class="contact-name">${r.title}</div><div class="contact-detail">${r.sub}</div></div>
+      <span class="badge badge-blue">${r.type}</span>
+    </div>`).join('')
+    : `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">No results for "${q}"</div></div>`;
+}
+function globalSearch(q) {
+  if (!q.trim()) return;
+  showPage('search');
+  setTimeout(()=>doSearch(q),50);
+}
+
+// NOTIFICATIONS
+function renderNotifications(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Notifications</div><div class="section-sub">${APP.notifications.filter(n=>n.unread).length} unread notifications</div></div>
+    <button class="btn btn-sm" onclick="showToast('All marked as read ✓')">✓ Mark all read</button>
+  </div>
+  <div class="card">
+    ${APP.notifications.map(n=>`
+    <div class="notif-item" style="${n.unread?'background:var(--accent-light);border-radius:var(--radius-sm);':''}">
+      <div class="notif-icon-wrap" style="background:${n.color};font-size:16px;">${n.icon}</div>
+      <div style="flex:1;">
+        <div style="font-size:13.5px;${n.unread?'font-weight:500;':''}">${n.msg}</div>
+        <div class="text-xs text-muted mt-8">${n.time}</div>
+      </div>
+      ${n.unread?'<div style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px;"></div>':''}
+    </div>`).join('')}
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <div class="card-title">🔔 Notification Preferences</div>
+    ${[
+      {label:'New booking requests',checked:true},
+      {label:'Appointment approvals',checked:true},
+      {label:'Email delivery reports',checked:true},
+      {label:'Contact adds from QR scans',checked:true},
+      {label:'Calendar sync updates',checked:false},
+      {label:'System backup status',checked:true},
+    ].map(n=>`
+    <div class="flex justify-between items-center" style="margin-bottom:14px;">
+      <span style="font-size:13px;">${n.label}</span>
+      <label class="toggle"><input type="checkbox" ${n.checked?'checked':''} /><span class="toggle-slider"></span></label>
+    </div>`).join('')}
+  </div>`;
+}
+
+// USERS & ROLES
+function renderUsers(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Users & Role Management</div><div class="section-sub">Control access and permissions</div></div>
+    <button class="btn btn-primary btn-sm" onclick="showToast('Invite user dialog...')">+ Invite User</button>
+  </div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">👤 Team Members</div>
+    <table style="width:100%;border-collapse:collapse;">
+      <thead><tr style="border-bottom:1px solid var(--border);">
+        <th style="text-align:left;padding:8px;font-size:12px;color:var(--text3);font-weight:500;">User</th>
+        <th style="text-align:left;padding:8px;font-size:12px;color:var(--text3);font-weight:500;">Role</th>
+        <th style="text-align:left;padding:8px;font-size:12px;color:var(--text3);font-weight:500;">Status</th>
+        <th style="text-align:left;padding:8px;font-size:12px;color:var(--text3);font-weight:500;">Actions</th>
+      </tr></thead>
+      <tbody>${APP.users.map(u=>`
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:12px 8px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="user-avatar" style="width:32px;height:32px;font-size:11px;">${initials(u.name)}</div>
+              <div><div class="font-medium">${u.name}</div><div class="text-xs text-muted">${u.email}</div></div>
+            </div>
+          </td>
+          <td style="padding:12px 8px;"><select class="form-input" style="width:auto;"><option ${u.role==='Admin'?'selected':''}>Admin</option><option ${u.role==='Manager'?'selected':''}>Manager</option><option ${u.role==='Viewer'?'selected':''}>Viewer</option></select></td>
+          <td style="padding:12px 8px;"><span class="badge ${u.status==='active'?'badge-green':'badge-red'}">${u.status}</span></td>
+          <td style="padding:12px 8px;"><button class="btn btn-sm" onclick="showToast('User options...')">⚙️</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">🛡️ Role Permissions</div>
+    <table style="width:100%;border-collapse:collapse;">
+      <thead><tr style="border-bottom:1px solid var(--border);">
+        <th style="text-align:left;padding:8px;font-size:12px;color:var(--text3);font-weight:500;">Permission</th>
+        <th style="text-align:center;padding:8px;font-size:12px;color:var(--text3);font-weight:500;">Admin</th>
+        <th style="text-align:center;padding:8px;font-size:12px;color:var(--text3);font-weight:500;">Manager</th>
+        <th style="text-align:center;padding:8px;font-size:12px;color:var(--text3);font-weight:500;">Viewer</th>
+      </tr></thead>
+      <tbody>${[
+        {perm:'Edit Business Card',a:1,m:1,v:0},
+        {perm:'Generate QR Codes',a:1,m:1,v:0},
+        {perm:'Manage Contacts',a:1,m:1,v:1},
+        {perm:'Send Email Blasts',a:1,m:1,v:0},
+        {perm:'Approve Appointments',a:1,m:1,v:0},
+        {perm:'View Analytics',a:1,m:1,v:1},
+        {perm:'Manage Users',a:1,m:0,v:0},
+        {perm:'System Settings',a:1,m:0,v:0},
+      ].map(p=>`
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:10px 8px;font-size:13px;">${p.perm}</td>
+          ${[p.a,p.m,p.v].map(v=>`<td style="text-align:center;padding:10px 8px;font-size:15px;">${v?'✅':'—'}</td>`).join('')}
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// AUDIT TRAIL
+function renderAudit(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Audit Trail</div><div class="section-sub">Complete log of all user actions for compliance</div></div>
+    <button class="btn btn-sm" onclick="showToast('Audit log exported! ✓')">⬇️ Export Log</button>
+  </div>
+  <div class="card">
+    <div class="flex gap-8 mb-16" style="margin-bottom:14px;">
+      <input class="form-input" style="flex:1;" placeholder="🔍 Filter audit entries..." />
+      <select class="form-input" style="width:auto;"><option>All Actions</option><option>Edit</option><option>Create</option><option>Delete</option><option>Email</option><option>Approve</option></select>
+    </div>
+    ${APP.audit.map(a=>`
+    <div class="audit-row">
+      <div style="width:8px;height:8px;border-radius:50%;background:${
+        a.type==='edit'?'var(--warning)':a.type==='create'?'var(--success)':a.type==='approve'?'var(--accent)':'var(--accent2)'
+      };flex-shrink:0;"></div>
+      <div class="audit-user">${a.user}</div>
+      <div class="audit-action">${a.action}</div>
+      <span class="tag" style="font-size:10px;">${a.type}</span>
+      <div class="audit-time">${a.time}</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// SETTINGS
+function renderSettings(el) {
+  el.innerHTML = `
+  <div class="section-header">
+    <div><div class="section-title">Settings</div><div class="section-sub">Configure your account and preferences</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active">General</button>
+    <button class="tab">Branding</button>
+    <button class="tab">Backup</button>
+    <button class="tab">Security</button>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">🎨 Theme & Appearance</div>
+      <div class="form-group">
+        <label class="form-label">Theme</label>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" onclick="document.body.classList.remove('dark');document.getElementById('theme-toggle').checked=false;showToast('Light theme applied ✓')">☀️ Light</button>
+          <button class="btn btn-sm" onclick="document.body.classList.add('dark');document.getElementById('theme-toggle').checked=true;showToast('Dark theme applied ✓')">🌙 Dark</button>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Accent Color</label><input type="color" class="form-input" style="height:40px;" value="#2563eb" /></div>
+      <div class="form-group"><label class="form-label">Language</label><select class="form-input"><option>English</option><option>French</option><option>Spanish</option></select></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🏢 Branding Options</div>
+      <div class="form-group"><label class="form-label">Company Logo URL</label><input class="form-input" placeholder="https://..." /></div>
+      <div class="form-group"><label class="form-label">Brand Color</label><input type="color" class="form-input" style="height:40px;" value="#2563eb" /></div>
+      <div class="form-group"><label class="form-label">Custom Domain</label><input class="form-input" placeholder="card.yourcompany.com" /></div>
+      <div class="form-group"><label class="form-label">Email Sender Name</label><input class="form-input" value="Jordan Davis via cybrbooking" /></div>
+      <button class="btn btn-primary btn-sm w-full" onclick="showToast('Branding saved! ✓')">💾 Save Branding</button>
+    </div>
+    <div class="card">
+      <div class="card-title">💾 Backup & Recovery</div>
+      <div style="padding:12px;background:var(--success-light);border-radius:var(--radius-sm);margin-bottom:14px;">
+        <div style="color:var(--success);font-size:13px;font-weight:500;">✅ Last backup: 2 hours ago</div>
+        <div class="text-xs text-muted mt-8">All data is encrypted and stored securely</div>
+      </div>
+      <div class="flex gap-8" style="margin-bottom:12px;">
+        <button class="btn btn-sm" style="flex:1;" onclick="showToast('Backup started...')">🔄 Backup Now</button>
+        <button class="btn btn-sm" style="flex:1;" onclick="showToast('Download backup...')">⬇️ Download</button>
+      </div>
+      <div class="form-group"><label class="form-label">Auto-backup frequency</label>
+        <select class="form-input"><option>Every 6 hours</option><option>Daily</option><option>Weekly</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Backup retention</label>
+        <select class="form-input"><option>30 days</option><option>60 days</option><option>90 days</option></select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔒 Security</div>
+      ${[
+        {label:'Two-factor authentication', checked:true},
+        {label:'Session timeout (30 min)', checked:true},
+        {label:'Login activity alerts', checked:true},
+        {label:'Data encryption at rest', checked:true},
+      ].map(s=>`
+      <div class="flex justify-between items-center" style="margin-bottom:14px;">
+        <span style="font-size:13px;">${s.label}</span>
+        <label class="toggle"><input type="checkbox" ${s.checked?'checked':''} /><span class="toggle-slider"></span></label>
+      </div>`).join('')}
+      <button class="btn btn-sm w-full" onclick="showToast('Password change email sent! ✓')">🔑 Change Password</button>
+    </div>
+  </div>`;
+}
+
+// HELPERS
+function showToast(msg) {
+  const existing = document.getElementById('toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.id = 'toast';
+  toast.style.cssText = `position:fixed;bottom:24px;right:24px;background:#1a1917;color:#f0ede8;padding:12px 20px;border-radius:10px;font-size:13px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.3);max-width:320px;animation:slideIn 0.2s ease;`;
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(()=>toast.remove(), 3000);
+}
+function addToWallet() { showToast('Opening Wallet pass generator... ✓'); }
+function connectWatch() { showToast('Smart watch pairing initiated... ✓'); }
+function editTemplate(i) { showToast(`Loading "${APP.templates[i].name}" template...`); }
+
+const style = document.createElement('style');
+style.textContent = `@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}`;
+document.head.appendChild(style);
+
+// INIT
+showPage('dashboard');
+</script>
+</html>
